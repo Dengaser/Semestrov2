@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Cluedo.Client/Cluedo.Client.csproj" />
+  <Project Path="Cluedo.Server.UnitTests/Cluedo.Server.UnitTests.csproj" />
+  <Project Path="Cluedo.Server/Cluedo.Server.csproj" />
+  <Project Path="Cluedo.Shared/Cluedo.Shared.csproj" />
+</Solution>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Cluedo.Client.MainPage"
+             Title="Cluedo">
+
+    <Grid>
+
+        <!-- ===================== Экран входа ===================== -->
+        <ScrollView x:Name="LoginLayout">
+            <VerticalStackLayout Spacing="12"
+                                 Padding="30"
+                                 WidthRequest="400"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+
+                <Label Text="🔍 Cluedo"
+                       FontSize="34"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="Кто убил доктора Блэка? Издание 2016"
+                       HorizontalOptions="Center" />
+
+                <Entry x:Name="NicknameEntry" Placeholder="Никнейм (2–20 символов)" MaxLength="20" />
+                <Entry x:Name="EmailEntry" Placeholder="Электронная почта" Keyboard="Email" />
+                <Entry x:Name="HostEntry" Placeholder="Адрес сервера" />
+                <Entry x:Name="PortEntry" Placeholder="Порт" Text="8888" Keyboard="Numeric" />
+
+                <Button x:Name="ConnectButton"
+                        Text="Подключиться"
+                        Clicked="ConnectButton_Clicked" />
+                <ActivityIndicator x:Name="BusyIndicator" HeightRequest="24" />
+                <Label x:Name="LoginStatus" TextColor="Red" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ===================== Игровой экран ===================== -->
+        <Grid x:Name="GameLayout"
+              IsVisible="False"
+              ColumnDefinitions="2*,*"
+              ColumnSpacing="10"
+              Padding="10">
+
+            <!-- Левая часть (2/3): статус, поле, управление -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <Label x:Name="StatusLabel" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Label x:Name="DiceLabel" Grid.Column="1" FontSize="30" Text="🎲" />
+                </Grid>
+
+                <Grid x:Name="BoardGrid"
+                      Grid.Row="1"
+                      RowDefinitions="*,*,*"
+                      ColumnDefinitions="*,*,*"
+                      RowSpacing="6"
+                      ColumnSpacing="6" />
+
+                <VerticalStackLayout Grid.Row="2" Spacing="6">
+
+                    <Border x:Name="DisprovePanel"
+                            IsVisible="False"
+                            Padding="8"
+                            StrokeThickness="2"
+                            Stroke="Orange">
+                        <VerticalStackLayout Spacing="6">
+                            <Label x:Name="DisproveLabel" FontAttributes="Bold" />
+                            <FlexLayout x:Name="DisproveButtons" Wrap="Wrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Button x:Name="StartButton" Text="Начать игру" Margin="4" IsVisible="False" Clicked="StartButton_Clicked" />
+                        <Button x:Name="RollButton" Text="🎲 Бросить кубик" Margin="4" IsVisible="False" Clicked="RollButton_Clicked" />
+                        <Picker x:Name="SuspectPicker" Title="Подозреваемый" WidthRequest="180" Margin="4" IsVisible="False" />
+                        <Picker x:Name="WeaponPicker" Title="Оружие" WidthRequest="160" Margin="4" IsVisible="False" />
+                        <Picker x:Name="RoomPicker" Title="Комната (для обвинения)" WidthRequest="190" Margin="4" IsVisible="False" />
+                        <Button x:Name="SuggestButton" Text="❓ Предположить" Margin="4" IsVisible="False" Clicked="SuggestButton_Clicked" />
+                        <Button x:Name="AccuseButton" Text="⚖ Обвинить" Margin="4" IsVisible="False" Clicked="AccuseButton_Clicked" />
+                        <Button x:Name="EndTurnButton" Text="Завершить ход" Margin="4" IsVisible="False" Clicked="EndTurnButton_Clicked" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Правая часть (1/3): игроки, карты, журнал, блокнот -->
+            <ScrollView Grid.Column="1">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="Игроки" FontSize="20" FontAttributes="Bold" />
+                    <VerticalStackLayout x:Name="PlayersStack" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                    <BoxView Color="{Binding Color}" WidthRequest="16" HeightRequest="16"
+                                             CornerRadius="8" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Subtitle}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Label Text="Ваши карты" FontSize="20" FontAttributes="Bold" />
+                    <VerticalStackLayout x:Name="HandStack" Spacing="2">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Label Text="{Binding .}" FontSize="14" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Label Text="Журнал" FontSize="20" FontAttributes="Bold" />
+                    <ScrollView x:Name="LogScroll" HeightRequest="190">
+                        <VerticalStackLayout x:Name="LogStack" Spacing="3">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding .}" FontSize="12" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Label Text="Блокнот детектива" FontSize="20" FontAttributes="Bold" />
+                    <VerticalStackLayout x:Name="NotebookStack" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <CheckBox IsChecked="{Binding Marked, Mode=TwoWay}" />
+                                    <Label Grid.Column="1" Text="{Binding Display}" FontSize="13" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Оверлей: показ карты (анимация переворота) -->
+            <Grid x:Name="RevealOverlay"
+                  Grid.ColumnSpan="2"
+                  IsVisible="False"
+                  BackgroundColor="#99000000">
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="14">
+                    <Label x:Name="RevealCaption" TextColor="White" FontSize="18" HorizontalTextAlignment="Center" />
+                    <Border x:Name="RevealCardBorder"
+                            WidthRequest="220"
+                            HeightRequest="300"
+                            BackgroundColor="White"
+                            Stroke="Goldenrod"
+                            StrokeThickness="4">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <Label x:Name="RevealCardLabel"
+                               TextColor="Black"
+                               FontSize="26"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Padding="12" />
+                    </Border>
+                    <Button Text="OK" HorizontalOptions="Center" Clicked="RevealCloseButton_Clicked" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Оверлей: победа -->
+            <Grid x:Name="WinnerOverlay"
+                  Grid.ColumnSpan="2"
+                  IsVisible="False"
+                  BackgroundColor="#CC000000">
+                <Border x:Name="WinnerBorder"
+                        BackgroundColor="White"
+                        Stroke="Goldenrod"
+                        StrokeThickness="4"
+                        Padding="30"
+                        WidthRequest="420"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label x:Name="TrophyLabel" Text="🏆" FontSize="64" HorizontalOptions="Center" />
+                        <Label x:Name="WinnerLabel" TextColor="Black" FontSize="24" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
+                        <Label x:Name="SolutionLabel" TextColor="Black" FontSize="16"
+                               HorizontalTextAlignment="Center" />
+                        <Button x:Name="NewGameButton" Text="Новая игра" Clicked="StartButton_Clicked" />
+                        <Button Text="Закрыть" Clicked="WinnerCloseButton_Clicked" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+        </Grid>
+    </Grid>
+</ContentPage>
